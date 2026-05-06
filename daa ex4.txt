@@ -1,0 +1,243 @@
+#include<iostream>
+using namespace std;
+
+class Heap {
+private:
+    int *arr;
+    int capacity;
+    int size;
+
+public:
+    Heap(int data[], int n);
+    ~Heap();
+    int deletemin();
+    int isEmpty() { return size == 0; }
+    void display();
+};
+
+Heap::Heap(int data[], int n) {
+    size = n;
+    capacity = 100;
+    arr = new int[capacity + 1];
+    for (int i = 0; i < n; i++) {
+        arr[i + 1] = data[i];
+    }
+    for (int i = size / 2; i >= 1; i--) {
+        int lastElt = arr[i];
+        int parent = i, child;
+        while (parent * 2 <= size) {
+            child = parent * 2;
+            if (child != size && arr[child + 1] < arr[child])
+                child++;
+            if (lastElt > arr[child]) {
+                arr[parent] = arr[child];
+                parent = child;
+            } else break;
+        }
+        arr[parent] = lastElt;
+    }
+}
+
+Heap::~Heap() {
+    delete[] arr;
+}
+
+int Heap::deletemin() {
+    if (isEmpty()) return -1;
+    int deleteElt = arr[1];
+    int lastElt = arr[size--];
+    int i, child;
+    for (i = 1; i * 2 <= size; i = child) {
+        child = i * 2;
+        if (child != size && arr[child + 1] < arr[child])
+            child++;
+        if (lastElt > arr[child])
+            arr[i] = arr[child];
+        else
+            break;
+    }
+    if (size + 1 > 0) arr[i] = lastElt;
+    return deleteElt;
+}
+
+void Heap::display() {
+    if (isEmpty()) {
+        cout << "[Empty]";
+    } else {
+        for (int i = 1; i <= size; i++) {
+            cout << arr[i] << " ";
+        }
+    }
+    cout << endl;
+}
+
+int main() {
+    int n;
+    cout << "Enter the number of elements: ";
+    cin >> n;
+
+    int* inputData = new int[n];
+    cout << "Enter " << n << " numbers: ";
+    for (int i = 0; i < n; i++) {
+        cin >> inputData[i];
+    }
+
+    int* sortedResult = new int[n];
+    int count = 0;
+    Heap h(inputData, n);
+    cout << "\n--- Iteration Process ---" << endl;
+    cout << "Initial Heap: ";
+    h.display();
+    while (!h.isEmpty()) {
+        int minVal = h.deletemin();
+        sortedResult[count++] = minVal;
+
+        cout << "Deleted: " << minVal << " | Current Heap: ";
+        h.display();
+    }
+   cout << "\n--- Final Result ---" << endl;
+    cout << "Sorted Array: ";
+    for (int i = 0; i < n; i++) {
+        cout << sortedResult[i] << " ";
+    }
+    cout << endl;
+
+    delete[] inputData;
+    delete[] sortedResult;
+    return 0;
+}
+[24bcsl04@mepcolinux ex4]$./a
+Enter the number of elements: 5
+Enter 5 numbers: 16 2 18 55 10
+
+--- Iteration Process ---
+Initial Heap: 2 10 18 55 16
+Deleted: 2 | Current Heap: 10 16 18 55
+Deleted: 10 | Current Heap: 16 55 18
+Deleted: 16 | Current Heap: 18 55
+Deleted: 18 | Current Heap: 55
+Deleted: 55 | Current Heap: [Empty]
+
+--- Final Result ---
+Sorted Array: 2 10 16 18 55
+[24bcsl04@mepcolinux ex4]$cat heap.cpp
+#include<iostream>
+using namespace std;
+class Node {
+public:
+    int id;
+    Node(int val = 0);
+};
+
+class Heap {
+private:
+    Node *arr;
+    int capacity;
+    int size;
+    void siftDown(int i);
+
+public:
+    Heap(int cap = 20);
+    ~Heap();
+    void buildHeap(int input[], int n);
+    void display();
+    int deleteMin();
+    bool isEmpty();
+};
+
+Node::Node(int val) : id(val) {}
+
+Heap::Heap(int cap) {
+    capacity = cap;
+    size = 0;
+    arr = new Node[capacity + 1];
+}
+
+Heap::~Heap() {
+    delete[] arr;
+}
+
+bool Heap::isEmpty() {
+    return size == 0;
+}
+
+void Heap::siftDown(int i) {
+    int k = i;
+    Node v = arr[k];
+    bool isHeap = false;
+
+    while (!isHeap && 2 * k <= size) {
+        int j = 2 * k;
+        if (j < size && arr[j].id > arr[j + 1].id) {
+            j = j + 1;
+        }
+        if (v.id <= arr[j].id) {
+            isHeap = true;
+        } else {
+            arr[k] = arr[j];
+            k = j;
+        }
+    }
+    arr[k] = v;
+}
+
+int Heap::deleteMin() {
+    if (size == 0)
+       return -1;
+
+    int minVal = arr[1].id;
+    arr[1] = arr[size];
+    size--;
+
+    if (size > 0) {
+        siftDown(1);
+    }
+    return minVal;
+}
+
+void Heap::buildHeap(int input[], int n) {
+    size = n;
+    for (int i = 1; i <= n; i++) {
+        arr[i] = Node(input[i - 1]);
+    }
+    for (int i = size / 2; i >= 1; i--) {
+        siftDown(i);
+    }
+}
+
+void Heap::display() {
+    for (int i = 1; i <= size; i++) cout << arr[i].id << " ";
+    cout << endl;
+}
+
+int main() {
+    int n;
+    cout << "Heap Sort" << endl;
+    cout << "How many numbers ";
+    cin >> n;
+
+    int* values = new int[n];
+    cout << "Enter " << n << " numbers: ";
+    for (int i = 0; i < n; i++) cin >> values[i];
+
+    Heap h(n);
+    h.buildHeap(values, n);
+
+    cout << "Initial Min-Heap: ";
+    h.display();
+
+    cout << "Sorted Array ";
+    while (!h.isEmpty()) {
+        cout << h.deleteMin() << " ";
+    }
+    cout << endl;
+
+    delete[] values;
+    return 0;
+}
+[24bcsl04@mepcolinux ex4]$./f
+Heap Sort
+How many numbers 5
+Enter 5 numbers: 16 2 20 10 18
+Initial Min-Heap: 2 10 20 16 18
+Sorted Array 2 10 16 18 20
